@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    environment:
+      # Docker Compose 内では db コンテナ名でホスト解決する
+      DATABASE_URL: postgresql+asyncpg://user:pass@db:5432/biznotify
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: biznotify
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # 起動完了を確認してから app を立ち上げる
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d biznotify"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
