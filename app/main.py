@@ -2,7 +2,8 @@
 FastAPI アプリケーションのエントリーポイント。
 
 lifespan でスケジューラーの起動/停止と DB テーブル作成を管理する。
-/notify/test エンドポイントでデモ・動作確認用の手動通知送信が可能。
+/notify/test エンドポイントでデモ用の手動通知送信が可能。
+/jobs/{id}/run エンドポイントでその場でジョブを実行できる（デモで刺さる）。
 """
 import logging
 from contextlib import asynccontextmanager
@@ -13,10 +14,11 @@ from pydantic import BaseModel
 from .database import create_tables, dispose_engine
 from .notifiers import notify
 from .notifiers.base import NotifyMessage
+from .scheduler import scheduler, setup_jobs
 
 logger = logging.getLogger(__name__)
 
-# HTTPレスポンスのメッセージ定数
+# エラーメッセージ定数
 MSG_JOB_NOT_FOUND = "ジョブが見つかりません"
 
 
@@ -25,8 +27,8 @@ async def lifespan(app: FastAPI):
     """
     アプリケーションのライフサイクルを管理するコンテキストマネージャー。
 
-    起動時に DB テーブルを作成し、終了時にエンジンを解放する。
-    Phase 3 以降でスケジューラーの起動/停止をここに追加する。
+    起動時に DB テーブル作成・スケジューラー起動を行い、
+    終了時にスケジューラー停止・DB エンジン解放を行う。
 
     Args:
         app: FastAPI アプリケーションインスタンス。
@@ -34,10 +36,13 @@ async def lifespan(app: FastAPI):
     Yields:
         None: アプリケーションの実行中はここで処理が中断される。
     """
-    logger.info("アプリケーション起動: DBテーブルを作成します")
+    logger.info("アプリケーション起動: DBテーブル作成・スケジューラー開始")
     await create_tables()
+    setup_jobs()
+    scheduler.start()
     yield
-    logger.info("アプリケーション終了: DBエンジンを解放します")
+    logger.info("アプリケーション終了: スケジューラー停止・DBエンジン解放")
+    scheduler.shutdown()
     await dispose_engine()
 
 
@@ -64,8 +69,7 @@ async def health_check() -> dict:
     """
     ヘルスチェックエンドポイント。
 
-    サービスが起動中かどうかを確認するために使用する。
-    デプロイ環境（Render.com 等）のヘルスチェックにも対応できる。
+    デプロイ環境（Render.com 等）のヘルスチェックに対応する。
 
     Returns:
         dict: {"status": "ok"} を返す。
@@ -79,7 +83,6 @@ async def manual_notify(req: ManualNotifyRequest) -> dict:
     デモ・テスト用の手動通知送信エンドポイント。
 
     設定済みチャンネル（LINE / Slack / both）に任意のメッセージを送信できる。
-    デモ時に即座に通知を見せるために使用する。
 
     Args:
         req: 送信する通知の内容（title / body / level）。
@@ -96,14 +99,17 @@ async def list_jobs() -> list[dict]:
     """
     登録済みスケジュールジョブの一覧を返すエンドポイント。
 
-    Phase 3 でスケジューラーを追加した後に実際のジョブ情報を返す。
-    現時点では空リストを返す。
-
     Returns:
         list[dict]: ジョブID・名前・次回実行時刻のリスト。
     """
-    # Phase 3 でスケジューラー追加後に実装を完成させる
-    return []
+    return [
+        {
+            "id": job.id,
+            "name": job.name,
+            "next_run": str(job.next_run_time),
+        }
+        for job in scheduler.get_jobs()
+    ]
 
 
 @app.post("/jobs/{job_id}/run")
@@ -111,20 +117,23 @@ async def run_job_now(job_id: str) -> dict:
     """
     指定ジョブを今すぐ実行するエンドポイント（デモ用）。
 
-    Phase 3 でスケジューラーを追加した後に実際のジョブ実行が可能になる。
-    現時点ではジョブが未登録のため 404 を返す。
+    デモ中にスケジュールを待たずにその場でトリガーできる。
+    例：在庫不足データを入れた直後に stock_alert を叩いて即座に通知を見せる。
 
     Args:
-        job_id: 実行するジョブの ID。
+        job_id: 実行するジョブの ID（stock_alert / daily_sales / deadline_check）。
 
     Returns:
         dict: {"status": "triggered", "job_id": job_id} を返す。
 
     Raises:
-        HTTPException: ジョブが見つからない場合は 404 を返す。
+        HTTPException: 指定した job_id が存在しない場合は 404 を返す。
     """
-    # Phase 3 でスケジューラー追加後に実装を完成させる
-    raise HTTPException(status_code=404, detail=MSG_JOB_NOT_FOUND)
+    job = scheduler.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=MSG_JOB_NOT_FOUND)
+    await job.func()
+    return {"status": "triggered", "job_id": job_id}
 
 
 def start() -> None:
@@ -132,7 +141,6 @@ def start() -> None:
     開発用サーバーを起動するエントリーポイント関数。
 
     pyproject.toml の [project.scripts] から呼び出される。
-    本番環境では直接 uvicorn コマンドで起動すること。
     """
     import uvicorn
 

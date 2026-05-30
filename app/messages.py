@@ -31,3 +31,29 @@ class NotifyMessages:
     """通知ファクトリー関連のメッセージ定数。"""
 
     INVALID_CHANNEL = "無効な通知チャネルが指定されました: {channel}（line / slack / both のいずれかを設定してください）"
+
+
+class StockMessages:
+    """在庫アラートトリガーの通知文言定数。"""
+
+    NOTIFY_TITLE = "在庫アラート"
+    NOTIFY_ITEM_LINE = "• {name}: 残{quantity}個（最小{min_quantity}個）"
+
+
+class SalesMessages:
+    """売上日報トリガーの通知文言定数。"""
+
+    NOTIFY_TITLE = "売上日報"
+    NOTIFY_BODY = (
+        "日付: {date}\n"
+        "受注件数: {count}件\n"
+        "売上合計: ¥{total:,}\n"
+        "平均受注額: ¥{avg:,}"
+    )
+
+
+class DeadlineMessages:
+    """締切アラートトリガーの通知文言定数。"""
+
+    NOTIFY_TITLE = "締切アラート（{count}件）"
+    NOTIFY_ITEM_LINE = "• {title}（{due_date} / {assignee}）"
