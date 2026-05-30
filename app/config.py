@@ -1,16 +1,16 @@
 """
-アプリケーション設定モジュール。
-環境変数を pydantic-settings で型安全に管理する。
+アプリケーション設定モジュール
+環境変数を pydantic-settings で型安全に管理する
 """
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """
-    環境変数からアプリケーション設定を読み込むクラス。
+    環境変数からアプリケーション設定を読み込むクラス
 
-    .env ファイルまたはシステム環境変数から値を取得する。
-    LINE・Slack どちらかのみ使用する場合は、未使用側のトークンは空文字でよい。
+    .env ファイルまたはシステム環境変数から値を取得する
+    LINE・Slack どちらかのみ使用する場合は、未使用側のトークンは空文字でよい
     """
 
     # LINE Messaging API

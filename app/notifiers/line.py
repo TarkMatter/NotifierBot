@@ -1,8 +1,8 @@
 """
-LINE Messaging API 通知モジュール。
+LINE Messaging API 通知モジュール
 
-Flex Message のバブル型カードを使ってビジュアルリッチな通知を送信する。
-通知レベルに応じてヘッダーの背景色を変えることで緊急度を視覚的に伝える。
+Flex Message のバブル型カードを使ってビジュアルリッチな通知を送信する
+通知レベルに応じてヘッダーの背景色を変えることで緊急度を視覚的に伝える
 """
 import logging
 
@@ -35,16 +35,16 @@ DEFAULT_COLOR = "#1DB954"
 
 def _build_flex(msg: NotifyMessage) -> dict:
     """
-    NotifyMessage から LINE Flex Message のバブル型カード辞書を生成する。
+    NotifyMessage から LINE Flex Message のバブル型カード辞書を生成する
 
     ヘッダー背景色は msg.level に対応した色を使用し、
-    未知のレベルの場合は DEFAULT_COLOR にフォールバックする。
+    未知のレベルの場合は DEFAULT_COLOR にフォールバックする
 
     Args:
-        msg: 通知メッセージデータ。
+        msg: 通知メッセージデータ
 
     Returns:
-        LINE Flex Message API に渡せるバブル型カードの辞書。
+        LINE Flex Message API に渡せるバブル型カードの辞書
     """
     color = LEVEL_COLORS.get(msg.level, DEFAULT_COLOR)
     return {
@@ -81,27 +81,27 @@ def _build_flex(msg: NotifyMessage) -> dict:
 
 class LineNotifier(BaseNotifier):
     """
-    LINE Messaging API を使った通知クラス。
+    LINE Messaging API を使った通知クラス
 
-    push_message で指定ユーザーに Flex Message を送信する。
-    トークンが未設定の場合は送信をスキップし False を返す。
+    push_message で指定ユーザーに Flex Message を送信する
+    トークンが未設定の場合は送信をスキップし False を返す
     """
 
     def __init__(self) -> None:
-        """LINE SDK の非同期クライアントを初期化する。"""
+        """LINE SDK の非同期クライアントを初期化する"""
         cfg = Configuration(access_token=settings.line_channel_access_token)
         self._api = AsyncMessagingApi(AsyncApiClient(cfg))
 
     async def send(self, message: NotifyMessage) -> bool:
         """
-        指定ユーザーに Flex Message を送信する。
+        指定ユーザーに Flex Message を送信する
 
         Args:
-            message: 送信するメッセージ情報。
+            message: 送信するメッセージ情報
 
         Returns:
             True: 送信成功。
-            False: トークン未設定またはAPI呼び出しに失敗した場合。
+            False: トークン未設定またはAPI呼び出しに失敗した場合
         """
         # トークンまたは送信先ユーザーIDが未設定の場合はスキップする
         # Phase 2 のセットアップ前に誤送信しないための安全装置

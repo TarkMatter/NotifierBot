@@ -1,8 +1,8 @@
 """
-売上日報トリガーモジュール。
+売上日報トリガーモジュール
 
 orders テーブルから当日の受注データを集計し、
-毎日18時に売上日報として通知する。
+毎日18時に売上日報として通知する
 """
 from datetime import date
 
@@ -17,16 +17,16 @@ from ..notifiers.base import NotifyMessage
 
 async def send_daily_sales_report() -> None:
     """
-    当日の売上を集計して日報通知を送信する。
+    当日の売上を集計して日報通知を送信する
 
-    受注が 0 件の場合もゼロ値の日報を送信する（営業日の確認に使えるため）。
-    SQL の SUM/AVG は件数 0 のとき None を返すため、int 変換前にデフォルト値を設定する。
+    受注が 0 件の場合もゼロ値の日報を送信する（営業日の確認に使えるため）
+    SQL の SUM/AVG は件数 0 のとき None を返すため、int 変換前にデフォルト値を設定する
 
     Returns:
         None
 
     Raises:
-        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー。
+        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー
     """
     today = date.today()
 

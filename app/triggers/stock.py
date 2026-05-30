@@ -1,8 +1,8 @@
 """
-在庫アラートトリガーモジュール。
+在庫アラートトリガーモジュール
 
 stock_items テーブルを定期チェックし、
-在庫数が最小数量を下回っている商品を通知する。
+在庫数が最小数量を下回っている商品を通知する
 """
 from sqlalchemy import select
 
@@ -15,16 +15,16 @@ from ..notifiers.base import NotifyMessage
 
 async def check_stock_alerts() -> None:
     """
-    在庫不足アイテムを検索して通知する。
+    在庫不足アイテムを検索して通知する
 
-    active=True かつ quantity < min_quantity の全アイテムを対象とする。
-    対象が 0 件の場合は通知しない（不要なアラートを避けるため）。
+    active=True かつ quantity < min_quantity の全アイテムを対象とする
+    対象が 0 件の場合は通知しない（不要なアラートを避けるため）
 
     Returns:
         None
 
     Raises:
-        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー。
+        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー
     """
     async with get_session() as session:
         result = await session.execute(

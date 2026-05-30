@@ -1,9 +1,9 @@
 """
-Slack 通知モジュール。
+Slack 通知モジュール
 
 Block Kit（header + section の 2 ブロック構成）を使って
-視認性の高い通知を Slack チャンネルに送信する。
-通知レベルに応じた絵文字でヘッダーの緊急度を視覚的に伝える。
+視認性の高い通知を Slack チャンネルに送信する
+通知レベルに応じた絵文字でヘッダーの緊急度を視覚的に伝える
 """
 import logging
 
@@ -30,26 +30,26 @@ DEFAULT_EMOJI = ":bell:"
 
 class SlackNotifier(BaseNotifier):
     """
-    Slack Web API を使った通知クラス。
+    Slack Web API を使った通知クラス
 
-    chat_postMessage で指定チャンネルに Block Kit メッセージを送信する。
-    トークンが未設定の場合は送信をスキップし False を返す。
+    chat_postMessage で指定チャンネルに Block Kit メッセージを送信する
+    トークンが未設定の場合は送信をスキップし False を返す
     """
 
     def __init__(self) -> None:
-        """Slack SDK の非同期クライアントを初期化する。"""
+        """Slack SDK の非同期クライアントを初期化する"""
         self._client = AsyncWebClient(token=settings.slack_bot_token)
 
     async def send(self, message: NotifyMessage) -> bool:
         """
-        指定チャンネルに Block Kit メッセージを送信する。
+        指定チャンネルに Block Kit メッセージを送信する
 
         Args:
-            message: 送信するメッセージ情報。
+            message: 送信するメッセージ情報
 
         Returns:
             True: 送信成功。
-            False: トークン未設定または API 呼び出しに失敗した場合。
+            False: トークン未設定または API 呼び出しに失敗した場合
         """
         # トークンが未設定の場合はスキップする
         # Phase 2 のセットアップ前に誤送信しないための安全装置

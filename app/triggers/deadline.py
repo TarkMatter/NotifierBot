@@ -1,8 +1,8 @@
 """
-締切アラートトリガーモジュール。
+締切アラートトリガーモジュール
 
 tasks テーブルから 3 日以内に締切が迫っている未完了タスクを検索し、
-毎朝9時に担当者へ通知する。
+毎朝9時に担当者へ通知する
 """
 from datetime import date, timedelta
 
@@ -20,17 +20,17 @@ DEADLINE_THRESHOLD_DAYS = 3
 
 async def check_deadlines() -> None:
     """
-    締切が近い未完了タスクを検索して通知する。
+    締切が近い未完了タスクを検索して通知する
 
     今日から DEADLINE_THRESHOLD_DAYS 日以内が締切で、
-    status が 'done' 以外のタスクを対象とする。
-    対象が 0 件の場合は通知しない。
+    status が 'done' 以外のタスクを対象とする
+    対象が 0 件の場合は通知しない
 
     Returns:
         None
 
     Raises:
-        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー。
+        Exception: DB アクセスに失敗した場合に発生した例外をそのまま再スロー
     """
     today = date.today()
     threshold = today + timedelta(days=DEADLINE_THRESHOLD_DAYS)

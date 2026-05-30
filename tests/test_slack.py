@@ -1,8 +1,8 @@
 """
-Slack 通知機能のテスト。
+Slack 通知機能のテスト
 
-SlackNotifier.send() を Slack SDK をモック化して検証する。
-実際の API 通信は行わないため、トークン未設定の環境でも実行可能。
+SlackNotifier.send() を Slack SDK をモック化して検証する
+実際の API 通信は行わないため、トークン未設定の環境でも実行可能
 """
 import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
@@ -12,11 +12,11 @@ from app.notifiers.slack import SlackNotifier, LEVEL_EMOJI
 
 
 class TestSlackNotifier:
-    """SlackNotifier.send() のテスト。"""
+    """SlackNotifier.send() のテスト"""
 
     @pytest.fixture
     def notifier(self):
-        """Slack SDK・settings をモック化した SlackNotifier を返す。"""
+        """Slack SDK・settings をモック化した SlackNotifier を返す"""
         with patch("app.notifiers.slack.settings") as mock_settings, \
              patch("app.notifiers.slack.AsyncWebClient") as mock_client_cls:
             mock_settings.slack_bot_token = "xoxb-test-token"
@@ -30,7 +30,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_正常系_送信成功でTrueが返る(self, notifier):
-        """chat_postMessage が成功したとき True を返すこと。"""
+        """chat_postMessage が成功したとき True を返すこと"""
         msg = NotifyMessage(title="テスト", body="本文", level=LEVEL_INFO)
         result = await notifier.send(msg)
 
@@ -38,7 +38,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_正常系_chat_postMessageが1回呼ばれる(self, notifier):
-        """send() 呼び出しで chat_postMessage が正確に 1 回呼ばれること。"""
+        """send() 呼び出しで chat_postMessage が正確に 1 回呼ばれること"""
         msg = NotifyMessage(title="テスト", body="本文")
         await notifier.send(msg)
 
@@ -46,7 +46,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_正常系_infoレベルの絵文字がヘッダーに含まれる(self, notifier):
-        """info レベルのとき LEVEL_EMOJI["info"] がヘッダーに含まれること。"""
+        """info レベルのとき LEVEL_EMOJI["info"] がヘッダーに含まれること"""
         msg = NotifyMessage(title="売上日報", body="本文", level=LEVEL_INFO)
         await notifier.send(msg)
 
@@ -57,7 +57,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_正常系_本文がsectionブロックに含まれる(self, notifier):
-        """本文テキストが section ブロックの mrkdwn テキストに設定されること。"""
+        """本文テキストが section ブロックの mrkdwn テキストに設定されること"""
         msg = NotifyMessage(title="タイトル", body="詳細テキスト")
         await notifier.send(msg)
 
@@ -67,7 +67,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_異常系_SlackApiError発生でFalseが返る(self, notifier):
-        """chat_postMessage が SlackApiError をスローしたとき False を返すこと。"""
+        """chat_postMessage が SlackApiError をスローしたとき False を返すこと"""
         from slack_sdk.errors import SlackApiError
 
         # SlackApiError は response 引数が必要
@@ -83,14 +83,15 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_異常系_トークン未設定でスキップされる(self):
-        """SLACK_BOT_TOKEN が空のとき送信をスキップして False を返すこと。"""
+        """SLACK_BOT_TOKEN が空のとき送信をスキップして False を返すこと"""
+        msg = NotifyMessage(title="テスト", body="本文")
+
+        # send() の中で settings を参照するため with ブロック内で呼ぶ必要がある
         with patch("app.notifiers.slack.settings") as mock_settings, \
              patch("app.notifiers.slack.AsyncWebClient"):
             mock_settings.slack_bot_token = ""
             mock_settings.slack_channel = "#general"
             notifier = SlackNotifier()
-
-        msg = NotifyMessage(title="テスト", body="本文")
-        result = await notifier.send(msg)
+            result = await notifier.send(msg)
 
         assert result is False

@@ -1,8 +1,8 @@
 """
-データベース接続設定モジュール。
+データベース接続設定モジュール
 
-SQLAlchemy 2.x の非同期エンジン・セッションを管理する。
-DATABASE_URL の先頭スキームによって PostgreSQL / SQLite を自動判別する。
+SQLAlchemy 2.x の非同期エンジン・セッションを管理する
+DATABASE_URL の先頭スキームによって PostgreSQL / SQLite を自動判別する
 """
 import logging
 from contextlib import asynccontextmanager
@@ -31,7 +31,7 @@ AsyncSessionLocal = async_sessionmaker(
 @asynccontextmanager
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
     """
-    非同期DBセッションをコンテキストマネージャーとして提供する。
+    非同期DBセッションをコンテキストマネージャーとして提供する
 
     使用例::
 
@@ -39,10 +39,10 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
             result = await session.execute(...)
 
     Yields:
-        AsyncSession: コミット済みの非同期セッション。
+        AsyncSession: コミット済みの非同期セッション
 
     Raises:
-        Exception: DB操作中に発生した例外はそのまま再スローする。
+        Exception: DB操作中に発生した例外はそのまま再スローする
     """
     session = AsyncSessionLocal()
     try:
@@ -60,13 +60,13 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
 
 async def create_tables() -> None:
     """
-    全モデルに対応するテーブルをDBに作成する。
+    全モデルに対応するテーブルをDBに作成する
 
-    既にテーブルが存在する場合はスキップする（CREATE TABLE IF NOT EXISTS）。
-    アプリ起動時の lifespan イベントで呼び出すことを想定している。
+    既にテーブルが存在する場合はスキップする（CREATE TABLE IF NOT EXISTS）
+    アプリ起動時の lifespan イベントで呼び出すことを想定している
 
     Raises:
-        Exception: テーブル作成に失敗した場合に発生した例外をそのまま再スロー。
+        Exception: テーブル作成に失敗した場合に発生した例外をそのまま再スロー
     """
     # models をインポートすることで Base.metadata にモデルが登録される
     from . import models  # noqa: F401
@@ -78,12 +78,12 @@ async def create_tables() -> None:
 
 async def dispose_engine() -> None:
     """
-    DBエンジンの接続プールを解放する。
+    DBエンジンの接続プールを解放する
 
-    アプリのシャットダウン時（lifespan の終了処理）で呼び出すことを想定している。
+    アプリのシャットダウン時（lifespan の終了処理）で呼び出すことを想定している
 
     Raises:
-        Exception: エンジン破棄に失敗した場合にログ出力する（例外は握りつぶさない）。
+        Exception: エンジン破棄に失敗した場合にログ出力する（例外は握りつぶさない）
     """
     try:
         await engine.dispose()

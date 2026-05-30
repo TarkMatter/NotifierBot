@@ -1,9 +1,9 @@
 """
-FastAPI アプリケーションのエントリーポイント。
+FastAPI アプリケーションのエントリーポイント
 
-lifespan でスケジューラーの起動/停止と DB テーブル作成を管理する。
-/notify/test エンドポイントでデモ用の手動通知送信が可能。
-/jobs/{id}/run エンドポイントでその場でジョブを実行できる（デモで刺さる）。
+lifespan でスケジューラーの起動/停止と DB テーブル作成を管理する
+/notify/test エンドポイントでデモ用の手動通知送信が可能
+/jobs/{id}/run エンドポイントでその場でジョブを実行できる（デモで刺さる）
 """
 import logging
 from contextlib import asynccontextmanager
@@ -25,16 +25,16 @@ MSG_JOB_NOT_FOUND = "ジョブが見つかりません"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
-    アプリケーションのライフサイクルを管理するコンテキストマネージャー。
+    アプリケーションのライフサイクルを管理するコンテキストマネージャー
 
     起動時に DB テーブル作成・スケジューラー起動を行い、
-    終了時にスケジューラー停止・DB エンジン解放を行う。
+    終了時にスケジューラー停止・DB エンジン解放を行う
 
     Args:
-        app: FastAPI アプリケーションインスタンス。
+        app: FastAPI アプリケーションインスタンス
 
     Yields:
-        None: アプリケーションの実行中はここで処理が中断される。
+        None: アプリケーションの実行中はここで処理が中断される
     """
     logger.info("アプリケーション起動: DBテーブル作成・スケジューラー開始")
     await create_tables()
@@ -51,12 +51,12 @@ app = FastAPI(title="NotifierBot", version="0.1.0", lifespan=lifespan)
 
 class ManualNotifyRequest(BaseModel):
     """
-    手動通知リクエストのスキーマ。
+    手動通知リクエストのスキーマ
 
     Attributes:
-        title: 通知のタイトル。
-        body: 通知の本文。
-        level: 通知レベル（"info" / "warning" / "alert"）。デフォルトは "info"。
+        title: 通知のタイトル
+        body: 通知の本文
+        level: 通知レベル（"info" / "warning" / "alert"）。デフォルトは "info"
     """
 
     title: str
@@ -67,12 +67,12 @@ class ManualNotifyRequest(BaseModel):
 @app.get("/health")
 async def health_check() -> dict:
     """
-    ヘルスチェックエンドポイント。
+    ヘルスチェックエンドポイント
 
-    デプロイ環境（Render.com 等）のヘルスチェックに対応する。
+    デプロイ環境（Render.com 等）のヘルスチェックに対応する
 
     Returns:
-        dict: {"status": "ok"} を返す。
+        dict: {"status": "ok"} を返す
     """
     return {"status": "ok"}
 
@@ -80,15 +80,15 @@ async def health_check() -> dict:
 @app.post("/notify/test")
 async def manual_notify(req: ManualNotifyRequest) -> dict:
     """
-    デモ・テスト用の手動通知送信エンドポイント。
+    デモ・テスト用の手動通知送信エンドポイント
 
-    設定済みチャンネル（LINE / Slack / both）に任意のメッセージを送信できる。
+    設定済みチャンネル（LINE / Slack / both）に任意のメッセージを送信できる
 
     Args:
-        req: 送信する通知の内容（title / body / level）。
+        req: 送信する通知の内容（title / body / level）
 
     Returns:
-        dict: {"status": "sent"} を返す。
+        dict: {"status": "sent"} を返す
     """
     await notify(NotifyMessage(title=req.title, body=req.body, level=req.level))
     return {"status": "sent"}
@@ -97,10 +97,10 @@ async def manual_notify(req: ManualNotifyRequest) -> dict:
 @app.get("/jobs")
 async def list_jobs() -> list[dict]:
     """
-    登録済みスケジュールジョブの一覧を返すエンドポイント。
+    登録済みスケジュールジョブの一覧を返すエンドポイント
 
     Returns:
-        list[dict]: ジョブID・名前・次回実行時刻のリスト。
+        list[dict]: ジョブID・名前・次回実行時刻のリスト
     """
     return [
         {
@@ -115,19 +115,19 @@ async def list_jobs() -> list[dict]:
 @app.post("/jobs/{job_id}/run")
 async def run_job_now(job_id: str) -> dict:
     """
-    指定ジョブを今すぐ実行するエンドポイント（デモ用）。
+    指定ジョブを今すぐ実行するエンドポイント（デモ用）
 
-    デモ中にスケジュールを待たずにその場でトリガーできる。
-    例：在庫不足データを入れた直後に stock_alert を叩いて即座に通知を見せる。
+    デモ中にスケジュールを待たずにその場でトリガーできる
+    例：在庫不足データを入れた直後に stock_alert を叩いて即座に通知を見せる
 
     Args:
-        job_id: 実行するジョブの ID（stock_alert / daily_sales / deadline_check）。
+        job_id: 実行するジョブの ID（stock_alert / daily_sales / deadline_check）
 
     Returns:
-        dict: {"status": "triggered", "job_id": job_id} を返す。
+        dict: {"status": "triggered", "job_id": job_id} を返す
 
     Raises:
-        HTTPException: 指定した job_id が存在しない場合は 404 を返す。
+        HTTPException: 指定した job_id が存在しない場合は 404 を返す
     """
     job = scheduler.get_job(job_id)
     if not job:
@@ -138,9 +138,9 @@ async def run_job_now(job_id: str) -> dict:
 
 def start() -> None:
     """
-    開発用サーバーを起動するエントリーポイント関数。
+    開発用サーバーを起動するエントリーポイント関数
 
-    pyproject.toml の [project.scripts] から呼び出される。
+    pyproject.toml の [project.scripts] から呼び出される
     """
     import uvicorn
 

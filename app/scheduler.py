@@ -1,8 +1,8 @@
 """
-APScheduler ジョブ管理モジュール。
+APScheduler ジョブ管理モジュール
 
-全スケジュールジョブの定義をここに集約する。
-新しい定期通知を追加する場合は setup_jobs() にジョブを追記すること。
+全スケジュールジョブの定義をここに集約する
+新しい定期通知を追加する場合は setup_jobs() にジョブを追記すること
 """
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -21,10 +21,10 @@ scheduler = AsyncIOScheduler(timezone=TIMEZONE)
 
 def setup_jobs() -> None:
     """
-    スケジュールジョブを登録する。
+    スケジュールジョブを登録する
 
-    アプリ起動時の lifespan から呼び出す。
-    replace_existing=True により再起動時に重複登録を防ぐ。
+    アプリ起動時の lifespan から呼び出す
+    replace_existing=True により再起動時に重複登録を防ぐ
 
     登録ジョブ:
         - stock_alert: 在庫アラート（毎日9〜18時・30分ごと）

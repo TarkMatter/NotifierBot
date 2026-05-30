@@ -1,8 +1,8 @@
 """
-通知ファクトリーモジュール。
+通知ファクトリーモジュール
 
-NOTIFY_CHANNEL 環境変数の値に基づき、適切な通知チャネルへメッセージを送信する。
-呼び出し元はチャネルの種類を意識せず notify() を呼ぶだけでよい。
+NOTIFY_CHANNEL 環境変数の値に基づき、適切な通知チャネルへメッセージを送信する
+呼び出し元はチャネルの種類を意識せず notify() を呼ぶだけでよい
 """
 import logging
 
@@ -22,7 +22,7 @@ CHANNEL_BOTH = "both"
 
 def _build_notifiers() -> list[BaseNotifier]:
     """
-    NOTIFY_CHANNEL 設定から使用する通知クラスのリストを生成する。
+    NOTIFY_CHANNEL 設定から使用する通知クラスのリストを生成する
 
     "line"  → [LineNotifier]
     "slack" → [SlackNotifier]
@@ -30,7 +30,7 @@ def _build_notifiers() -> list[BaseNotifier]:
     それ以外 → [] （警告ログを出力してスキップ）
 
     Returns:
-        使用する BaseNotifier 実装クラスのインスタンスリスト。
+        使用する BaseNotifier 実装クラスのインスタンスリスト
     """
     channel = settings.notify_channel.lower()
     if channel == CHANNEL_LINE:
@@ -47,16 +47,16 @@ def _build_notifiers() -> list[BaseNotifier]:
 
 async def notify(message: NotifyMessage) -> None:
     """
-    設定されたチャネル（LINE / Slack / both）に通知を送信する。
+    設定されたチャネル（LINE / Slack / both）に通知を送信する
 
-    1 チャネルが失敗しても他のチャネルへの送信は継続する。
-    送信結果（成否）はログに記録される。
+    1 チャネルが失敗しても他のチャネルへの送信は継続する
+    送信結果（成否）はログに記録される
 
     Args:
-        message: 送信するメッセージ情報。
+        message: 送信するメッセージ情報
 
     Returns:
-        None（送信結果は戻り値ではなくログで確認する）。
+        None（送信結果は戻り値ではなくログで確認する）
     """
     notifiers = _build_notifiers()
     for notifier in notifiers:

@@ -1,7 +1,7 @@
 """
-デモ用ダミーデータ投入スクリプト。
+デモ用ダミーデータ投入スクリプト
 
-実行すると DB を一度クリアしてからデモシナリオ用のデータを投入する。
+実行すると DB を一度クリアしてからデモシナリオ用のデータを投入
 デモ手順:
     1. python scripts/seed.py
     2. GET /jobs でスケジュール一覧を確認
@@ -26,10 +26,10 @@ AsyncSessionLocal = async_sessionmaker(bind=engine, class_=AsyncSession, expire_
 
 async def seed() -> None:
     """
-    デモ用ダミーデータを DB に投入する。
+    デモ用ダミーデータを DB に投入
 
     既存データをすべて削除してから投入するため、
-    毎回クリーンな状態でデモを開始できる。
+    毎回クリーンな状態でデモを開始できる
 
     Returns:
         None

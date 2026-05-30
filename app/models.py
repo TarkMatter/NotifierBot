@@ -1,8 +1,8 @@
 """
-SQLAlchemy ORM モデル定義モジュール。
+SQLAlchemy ORM モデル定義モジュール
 
-アプリケーションで使用する全テーブルをここで定義する。
-テーブルスキーマを変更する場合はここを編集し、create_tables() を再実行する。
+アプリケーションで使用する全テーブルをここで定義する
+テーブルスキーマを変更する場合はここを編集し、create_tables() を再実行する
 """
 from datetime import date, datetime
 
@@ -11,15 +11,15 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    """全モデルの基底クラス。"""
+    """全モデルの基底クラス"""
 
 
 class StockItem(Base):
     """
-    在庫テーブル。
+    在庫テーブル
 
-    quantity が min_quantity を下回ったときに在庫アラートが発火する。
-    active=False で論理削除し、アラート対象から除外する。
+    quantity が min_quantity を下回ったときに在庫アラートが発火する
+    active=False で論理削除し、アラート対象から除外する
     """
 
     __tablename__ = "stock_items"
@@ -32,7 +32,7 @@ class StockItem(Base):
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     def __repr__(self) -> str:
-        """デバッグ用の文字列表現を返す。"""
+        """デバッグ用の文字列表現を返す"""
         return (
             f"StockItem(id={self.id}, name={self.name!r}, "
             f"quantity={self.quantity}, min_quantity={self.min_quantity})"
@@ -41,10 +41,10 @@ class StockItem(Base):
 
 class Order(Base):
     """
-    受注テーブル。
+    受注テーブル
 
-    売上日報集計の元データ。1行 = 1受注。
-    created_at の DATE 部分でグループ化して日次集計する。
+    売上日報集計の元データ。1行 = 1受注
+    created_at の DATE 部分でグループ化して日次集計する
     """
 
     __tablename__ = "orders"
@@ -59,15 +59,15 @@ class Order(Base):
     )
 
     def __repr__(self) -> str:
-        """デバッグ用の文字列表現を返す。"""
+        """デバッグ用の文字列表現を返す"""
         return f"Order(id={self.id}, amount={self.amount}, created_at={self.created_at})"
 
 
 class Task(Base):
     """
-    タスクテーブル。
+    タスクテーブル
 
-    due_date が今日〜3日後かつ status != 'done' のタスクを締切アラートで通知する。
+    due_date が今日〜3日後かつ status != 'done' のタスクを締切アラートで通知する
     """
 
     __tablename__ = "tasks"
@@ -80,7 +80,7 @@ class Task(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="todo")
 
     def __repr__(self) -> str:
-        """デバッグ用の文字列表現を返す。"""
+        """デバッグ用の文字列表現を返す"""
         return (
             f"Task(id={self.id}, title={self.title!r}, "
             f"due_date={self.due_date}, status={self.status})"
