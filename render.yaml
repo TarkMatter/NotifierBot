@@ -1,0 +1,50 @@
+## Render.com 自動デプロイ設定ファイル
+## GitHub に push するだけでこの設定が自動で適用される
+
+services:
+  # ── Web サービス（FastAPI アプリ本体）────────────────────────────
+  - type: web
+    name: notifierbot
+    runtime: python
+    region: singapore   # 日本に最も近いリージョン
+    plan: free          # 無料プラン（本番運用時は starter 以上を推奨）
+
+    # 依存関係のインストール
+    buildCommand: pip install -e .
+
+    # サーバー起動コマンド（PORT は Render が自動で設定する）
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+    # ヘルスチェック（このURLが200を返せば正常と判断する）
+    healthCheckPath: /health
+
+    # 環境変数の設定
+    envVars:
+      # Render が自動生成する PostgreSQL の接続URLを参照する
+      - key: DATABASE_URL
+        fromDatabase:
+          name: notifierbot-db
+          property: connectionString
+
+      # 以下は Render の管理画面で手動設定する（機密情報のため）
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: LINE_CHANNEL_SECRET
+        sync: false
+      - key: LINE_USER_ID
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: SLACK_CHANNEL
+        sync: false
+      - key: NOTIFY_CHANNEL
+        sync: false
+      - key: TZ
+        value: Asia/Tokyo
+
+# ── PostgreSQL データベース ─────────────────────────────────────────
+databases:
+  - name: notifierbot-db
+    databaseName: biznotify
+    user: notifierbot
+    plan: free   # 無料プラン（90日で期限切れ。本番は starter 以上を推奨）
