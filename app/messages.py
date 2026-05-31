@@ -6,6 +6,12 @@
 """
 
 
+class AuthMessages:
+    """認証関連のメッセージ定数"""
+
+    UNAUTHORIZED = "X-API-Key ヘッダーが必要です、または無効なキーです"
+
+
 class DBMessages:
     """データベース関連のメッセージ定数"""
 

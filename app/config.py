@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     notify_channel: str = "line"   # line | slack | both
     tz: str = "Asia/Tokyo"
 
+    # API キー認証（空文字の場合は認証無効・開発時のみ許容）
+    api_key: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
