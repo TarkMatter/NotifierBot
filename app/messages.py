@@ -40,6 +40,12 @@ class NotifyMessages:
     INVALID_CHANNEL = "無効な通知チャネルが指定されました: {channel}（line / slack / both のいずれかを設定してください）"
 
 
+class DryRunMessages:
+    """ドライランモード関連のメッセージ定数"""
+
+    SKIPPED = "[DRY RUN] 送信をスキップしました - title='{title}' body='{body}' level='{level}'"
+
+
 class StockMessages:
     """在庫アラートトリガーの通知文言定数"""
 

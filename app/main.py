@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from .auth import verify_api_key
 from .config import settings
 from .database import create_tables, dispose_engine
+from . import dry_run as dry_run_state
 from .messages import AuthMessages
 from .notifiers import notify
 from .notifiers.base import NotifyMessage
@@ -139,11 +140,52 @@ class ManualNotifyRequest(BaseModel):
         title: 通知のタイトル
         body: 通知の本文
         level: 通知レベル（"info" / "warning" / "alert"）。デフォルトは "info"
+        dry_run: True の場合は送信をスキップしてログのみ出力する
     """
 
     title: str
     body: str
     level: str = "info"
+    dry_run: bool = False
+
+
+@app.get("/admin/dry-run", dependencies=[Security(verify_api_key)])
+async def get_dry_run_status() -> dict:
+    """
+    現在のドライランモードの状態を返すエンドポイント
+
+    Returns:
+        dict: {"dry_run": bool} を返す
+    """
+    return {"dry_run": dry_run_state.is_enabled()}
+
+
+@app.post("/admin/dry-run/enable", dependencies=[Security(verify_api_key)])
+async def enable_dry_run() -> dict:
+    """
+    ドライランモードを有効にする（再起動なしで切り替え可能）
+
+    有効時は全ての通知がスキップされログのみ出力される
+
+    Returns:
+        dict: {"dry_run": True} を返す
+    """
+    dry_run_state.enable()
+    return {"dry_run": True}
+
+
+@app.post("/admin/dry-run/disable", dependencies=[Security(verify_api_key)])
+async def disable_dry_run() -> dict:
+    """
+    ドライランモードを無効にする（再起動なしで切り替え可能）
+
+    無効時は通常通り LINE / Slack に通知が送信される
+
+    Returns:
+        dict: {"dry_run": False} を返す
+    """
+    dry_run_state.disable()
+    return {"dry_run": False}
 
 
 @app.get("/health")
@@ -170,8 +212,8 @@ async def manual_notify(req: ManualNotifyRequest) -> dict:
     Returns:
         dict: {"status": "sent"} を返す
     """
-    await notify(NotifyMessage(title=req.title, body=req.body, level=req.level))
-    return {"status": "sent"}
+    await notify(NotifyMessage(title=req.title, body=req.body, level=req.level), dry_run=req.dry_run)
+    return {"status": "dry_run" if (dry_run_state.is_enabled() or req.dry_run) else "sent"}
 
 
 @app.get("/jobs", dependencies=[Security(verify_api_key)])

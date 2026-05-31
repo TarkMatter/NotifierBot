@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     docs_username: str = ""
     docs_password: str = ""
 
+    # ドライランモード（true の場合は通知を送らずログのみ出力）
+    # 起動時の不要な通知を防ぐためにサーバー起動時は true に設定する
+    dry_run: bool = False
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
