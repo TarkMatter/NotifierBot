@@ -1,8 +1,46 @@
 # NotifierBot
 
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-23%20passed-brightgreen?logo=pytest&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
 在庫アラート・売上日報・締切通知を **LINE / Slack に自動送信**する業務通知 Bot。
 
 中小企業のオペレーション担当・経営者が業務上の異常や定期情報をタイムリーに把握できるようにする。
+
+---
+
+## デモ通知
+
+> スクリーンショットをここに追加予定（LINE / Slack の通知画面）
+
+---
+
+## システム構成
+
+```mermaid
+flowchart TD
+    A[⏰ APScheduler] -->|30分ごと 9〜18時| B[stock.py\n在庫アラート]
+    A -->|毎日 18:00| C[sales.py\n売上日報]
+    A -->|毎朝 9:00| D[deadline.py\n締切チェック]
+
+    B --> E[(PostgreSQL\nstock_items)]
+    C --> F[(PostgreSQL\norders)]
+    D --> G[(PostgreSQL\ntasks)]
+
+    E --> H{notify\nファクトリー}
+    F --> H
+    G --> H
+
+    I[🌐 FastAPI\nPOST /notify/test\nPOST /jobs/id/run] --> H
+
+    H -->|NOTIFY_CHANNEL=line| J[📱 LINE\nFlex Message]
+    H -->|NOTIFY_CHANNEL=slack| K[💬 Slack\nBlock Kit]
+    H -->|NOTIFY_CHANNEL=both| J & K
+```
 
 ---
 
@@ -30,6 +68,7 @@
 | ORM | SQLAlchemy 2.x（非同期） |
 | DB | PostgreSQL 16 / SQLite（開発） |
 | コンテナ | Docker / Docker Compose |
+| デプロイ | Render.com |
 
 ---
 
@@ -98,9 +137,11 @@ python scripts/seed.py
 
 以下のデータが DB に挿入される。
 
-- **在庫不足**: コーヒー豆（残3/最小10）・紙カップ（残8/最小20）・砂糖（残0/最小5）
-- **本日の売上**: 5件・合計¥20,300
-- **締切タスク**: 3件（1〜3日後に締切）
+| テーブル | 内容 |
+|---|---|
+| 在庫不足 | コーヒー豆（残3/最小10）・紙カップ（残8/最小20）・砂糖（残0/最小5） |
+| 本日の売上 | 5件・合計¥20,300・平均¥4,060 |
+| 締切タスク | 3件（1〜3日後に締切） |
 
 ### ② 通知をその場で発火する
 
@@ -175,26 +216,20 @@ NotifierBot/
 │   └── test_triggers.py
 ├── .env.example
 ├── docker-compose.yml
-└── Dockerfile
+├── Dockerfile
+└── render.yaml          # Render.com 自動デプロイ設定
 ```
 
 ---
 
 ## Render.com へのデプロイ
 
+`render.yaml` が含まれているため、GitHub と連携するだけで自動デプロイされる。
+
 1. GitHub にリポジトリを push する
 2. [Render.com](https://render.com) でアカウントを作成
-3. 「New Web Service」→ GitHub リポジトリを連携
-4. 以下を設定する
-
-| 項目 | 値 |
-|---|---|
-| Runtime | Python 3 |
-| Build Command | `pip install -e .` |
-| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-
-5. 「Environment Variables」に `.env` の内容をすべて入力する
-6. 「New PostgreSQL」でマネージド DB を作成し `DATABASE_URL` を設定する
+3. 「New」→「Blueprint」→ GitHub リポジトリを選択
+4. 「Environment Variables」に `.env` の内容を入力する
 
 ---
 
