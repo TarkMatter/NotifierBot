@@ -7,6 +7,7 @@ NOTIFY_CHANNEL 環境変数の値に基づき、適切な通知チャネルへ�
 import logging
 
 from .. import dry_run as dry_run_state
+from ..config import settings
 from ..messages import DryRunMessages, NotifyMessages
 from .base import BaseNotifier, NotifyMessage
 from .line import LineNotifier
