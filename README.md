@@ -15,7 +15,9 @@
 
 ## デモ通知
 
-> スクリーンショットをここに追加予定（LINE / Slack の通知画面）
+| LINE（Flex Message） | Slack（Block Kit） |
+|:---:|:---:|
+| ![LINE デモ](docs/demo-line.png) | ![Slack デモ](docs/demo-slack.png) |
 
 ---
 
