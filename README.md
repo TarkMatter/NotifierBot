@@ -228,17 +228,6 @@ NotifierBot/
 
 ---
 
-## Render.com へのデプロイ
-
-`render.yaml` が含まれているため、GitHub と連携するだけで自動デプロイされる
-
-1. GitHub にリポジトリを push する
-2. [Render.com](https://render.com) でアカウントを作成
-3. 「New」→「Blueprint」→ GitHub リポジトリを選択
-4. 「Environment Variables」に `.env` の内容を入力する
-
----
-
 ## カスタマイズ対応メニュー
 
 | オプション |
