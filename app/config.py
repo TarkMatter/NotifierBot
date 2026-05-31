@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # API キー認証（空文字の場合は認証無効・開発時のみ許容）
     api_key: str = ""
 
+    # Swagger UI Basic 認証（未設定の場合は認証なしでアクセス可能）
+    docs_username: str = ""
+    docs_password: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

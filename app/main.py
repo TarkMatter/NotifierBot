@@ -6,13 +6,19 @@ lifespan でスケジューラーの起動/停止と DB テーブル作成を管
 /jobs/{id}/run エンドポイントでその場でジョブを実行できる（デモで刺さる）
 """
 import logging
+import secrets
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 
 from .auth import verify_api_key
+from .config import settings
 from .database import create_tables, dispose_engine
+from .messages import AuthMessages
 from .notifiers import notify
 from .notifiers.base import NotifyMessage
 from .scheduler import scheduler, setup_jobs
@@ -21,6 +27,43 @@ logger = logging.getLogger(__name__)
 
 # エラーメッセージ定数
 MSG_JOB_NOT_FOUND = "ジョブが見つかりません"
+
+# Swagger UI Basic 認証用
+_http_basic = HTTPBasic(auto_error=False)
+
+
+def _verify_docs_auth(
+    credentials: HTTPBasicCredentials = Depends(_http_basic),
+) -> None:
+    """
+    Swagger UI へのアクセスを Basic 認証で保護する依存関係
+
+    DOCS_USERNAME / DOCS_PASSWORD が未設定の場合は認証をスキップする
+
+    Args:
+        credentials: リクエストから取得した Basic 認証情報
+
+    Raises:
+        HTTPException: 認証情報が不正または未指定の場合に 401 を返す
+    """
+    if not settings.docs_username or not settings.docs_password:
+        return
+
+    # タイミング攻撃を防ぐため secrets.compare_digest で比較する
+    ok_user = secrets.compare_digest(
+        (credentials.username if credentials else "").encode(),
+        settings.docs_username.encode(),
+    )
+    ok_pass = secrets.compare_digest(
+        (credentials.password if credentials else "").encode(),
+        settings.docs_password.encode(),
+    )
+    if not (ok_user and ok_pass):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=AuthMessages.DOCS_UNAUTHORIZED,
+            headers={"WWW-Authenticate": "Basic"},
+        )
 
 
 @asynccontextmanager
@@ -47,7 +90,45 @@ async def lifespan(app: FastAPI):
     await dispose_engine()
 
 
-app = FastAPI(title="NotifierBot", version="0.1.0", lifespan=lifespan)
+# デフォルトの /docs を無効化し、Basic 認証付きのカスタム /docs に置き換える
+app = FastAPI(
+    title="NotifierBot",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url=None,      # デフォルト /docs を無効化
+    redoc_url=None,     # デフォルト /redoc を無効化
+)
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_docs(
+    _: None = Depends(_verify_docs_auth),
+) -> HTMLResponse:
+    """
+    Basic 認証付き Swagger UI エンドポイント
+
+    DOCS_USERNAME / DOCS_PASSWORD が設定されている場合のみ認証を要求する
+
+    Returns:
+        HTMLResponse: Swagger UI の HTML
+    """
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title="NotifierBot - Swagger UI",
+    )
+
+
+@app.get("/openapi.json", include_in_schema=False)
+async def custom_openapi(
+    _: None = Depends(_verify_docs_auth),
+) -> dict:
+    """
+    Basic 認証付き OpenAPI スキーマエンドポイント
+
+    Returns:
+        dict: OpenAPI スキーマ
+    """
+    return app.openapi()
 
 
 class ManualNotifyRequest(BaseModel):
@@ -83,8 +164,6 @@ async def manual_notify(req: ManualNotifyRequest) -> dict:
     """
     デモ・テスト用の手動通知送信エンドポイント
 
-    設定済みチャンネル（LINE / Slack / both）に任意のメッセージを送信できる
-
     Args:
         req: 送信する通知の内容（title / body / level）
 
@@ -117,9 +196,6 @@ async def list_jobs() -> list[dict]:
 async def run_job_now(job_id: str) -> dict:
     """
     指定ジョブを今すぐ実行するエンドポイント（デモ用）
-
-    デモ中にスケジュールを待たずにその場でトリガーできる
-    例：在庫不足データを入れた直後に stock_alert を叩いて即座に通知を見せる
 
     Args:
         job_id: 実行するジョブの ID（stock_alert / daily_sales / deadline_check）

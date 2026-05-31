@@ -10,6 +10,7 @@ class AuthMessages:
     """認証関連のメッセージ定数"""
 
     UNAUTHORIZED = "X-API-Key ヘッダーが必要です、または無効なキーです"
+    DOCS_UNAUTHORIZED = "Swagger UI へのアクセスには認証が必要です"
 
 
 class DBMessages:
