@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-23%20passed-brightgreen?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-27%20passed-brightgreen?logo=pytest&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
@@ -83,7 +83,7 @@ flowchart TD
 git clone <リポジトリURL> && cd NotifierBot
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env  # .env に LINE / Slack トークンを記入
+cp .env.example .env  # .env に LINE / Slack トークン・API キーを記入
 docker compose up -d db
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
@@ -93,13 +93,20 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ## デモ手順
 
 ```bash
-# ① ダミーデータを投入
+# ① ドライランを解除（デフォルトは送信スキップモード）
+curl -X POST http://localhost:8000/admin/dry-run/disable \
+  -H "X-API-Key: YOUR_API_KEY"
+
+# ② ダミーデータを投入
 python scripts/seed.py
 
-# ② 通知を今すぐ発火
-curl -X POST http://localhost:8000/jobs/stock_alert/run   # 在庫アラート
-curl -X POST http://localhost:8000/jobs/daily_sales/run   # 売上日報
-curl -X POST http://localhost:8000/jobs/deadline_check/run # 締切アラート
+# ③ 通知を今すぐ発火
+curl -X POST http://localhost:8000/jobs/stock_alert/run \
+  -H "X-API-Key: YOUR_API_KEY"   # 在庫アラート
+curl -X POST http://localhost:8000/jobs/daily_sales/run \
+  -H "X-API-Key: YOUR_API_KEY"   # 売上日報
+curl -X POST http://localhost:8000/jobs/deadline_check/run \
+  -H "X-API-Key: YOUR_API_KEY"   # 締切アラート
 ```
 
 30秒以内に LINE / Slack に通知が届く
@@ -108,12 +115,17 @@ curl -X POST http://localhost:8000/jobs/deadline_check/run # 締切アラート
 
 ## API 一覧
 
+全エンドポイント（`/health` を除く）は `X-API-Key` ヘッダーによる認証が必要。
+
 | メソッド | パス | 説明 |
 |---|---|---|
-| `GET` | `/health` | ヘルスチェック |
-| `POST` | `/notify/test` | 任意メッセージを手動送信 |
+| `GET` | `/health` | ヘルスチェック（認証不要） |
+| `POST` | `/notify/test` | 任意メッセージを手動送信（`dry_run` フィールドで送信スキップ可） |
 | `GET` | `/jobs` | 登録済みジョブ一覧 |
 | `POST` | `/jobs/{job_id}/run` | ジョブを今すぐ実行 |
+| `GET` | `/admin/dry-run` | ドライランモードの状態確認 |
+| `POST` | `/admin/dry-run/enable` | ドライランON（通知スキップ） |
+| `POST` | `/admin/dry-run/disable` | ドライランOFF（通常送信） |
 
 ---
 
@@ -123,4 +135,4 @@ curl -X POST http://localhost:8000/jobs/deadline_check/run # 締切アラート
 pytest tests/ -v
 ```
 
-23 件のユニットテストが含まれる（LINE / Slack / トリガー）
+27 件のユニットテストが含まれる（LINE / Slack / トリガー / 認証）
