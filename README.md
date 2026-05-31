@@ -7,9 +7,9 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-在庫アラート・売上日報・締切通知を **LINE / Slack に自動送信**する業務通知 Bot。
+在庫アラート・売上日報・締切通知を **LINE / Slack に自動送信**する業務通知 Bot
 
-中小企業のオペレーション担当・経営者が業務上の異常や定期情報をタイムリーに把握できるようにする。
+中小企業のオペレーション担当・経営者が業務上の異常や定期情報をタイムリーに把握できるようにする
 
 ---
 
@@ -17,7 +17,11 @@
 
 | LINE（Flex Message） | Slack（Block Kit） |
 |:---:|:---:|
-| ![LINE デモ](docs/demo-line.png) | ![Slack デモ](docs/demo-slack.png) |
+| <img src="docs/demo-line.png" width="280"> | <img src="docs/demo-slack.png" width="280"> |
+
+### Swagger UI（API 管理画面）
+
+![Swagger UI](docs/demo-swagger.jpg)
 
 ---
 
@@ -55,7 +59,7 @@ flowchart TD
 | 締切チェック | 毎朝9:00 | 🟠 warning |
 | 手動テスト通知 | API 経由でいつでも | 任意 |
 
-通知チャネルは環境変数1つで **LINE / Slack / 両方** を切り替え可能。
+通知チャネルは環境変数1つで **LINE / Slack / 両方** を切り替え可能
 
 ---
 
@@ -97,7 +101,7 @@ pip install -e ".[dev]"
 cp .env.example .env
 ```
 
-`.env` を開いて以下を記入する。
+`.env` を開いて以下を記入する
 
 ```bash
 # LINE Messaging API（https://developers.line.biz/ で取得）
@@ -125,7 +129,7 @@ docker compose up -d db
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-ブラウザで `http://localhost:8000/docs` を開くと Swagger UI が表示される。
+ブラウザで `http://localhost:8000/docs` を開くと Swagger UI が表示される
 
 ---
 
@@ -137,7 +141,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 python scripts/seed.py
 ```
 
-以下のデータが DB に挿入される。
+以下のデータが DB に挿入される
 
 | テーブル | 内容 |
 |---|---|
@@ -147,7 +151,7 @@ python scripts/seed.py
 
 ### ② 通知をその場で発火する
 
-Swagger UI（`http://localhost:8000/docs`）または curl で実行する。
+Swagger UI（`http://localhost:8000/docs`）または curl で実行する
 
 ```bash
 # 在庫アラートを今すぐ発火
@@ -160,7 +164,7 @@ curl -X POST http://localhost:8000/jobs/daily_sales/run
 curl -X POST http://localhost:8000/jobs/deadline_check/run
 ```
 
-30秒以内に LINE / Slack に通知が届く。
+30秒以内に LINE / Slack に通知が届く
 
 ### ③ スケジュール一覧を確認する
 
@@ -187,7 +191,7 @@ curl http://localhost:8000/jobs
 pytest tests/ -v
 ```
 
-23 件のユニットテストが含まれる（LINE / Slack / トリガー）。
+23 件のユニットテストが含まれる（LINE / Slack / トリガー）
 
 ---
 
@@ -226,7 +230,7 @@ NotifierBot/
 
 ## Render.com へのデプロイ
 
-`render.yaml` が含まれているため、GitHub と連携するだけで自動デプロイされる。
+`render.yaml` が含まれているため、GitHub と連携するだけで自動デプロイされる
 
 1. GitHub にリポジトリを push する
 2. [Render.com](https://render.com) でアカウントを作成
