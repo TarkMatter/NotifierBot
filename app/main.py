@@ -9,7 +9,7 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Security, status
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
@@ -159,7 +159,7 @@ async def health_check() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/notify/test", dependencies=[Depends(verify_api_key)])
+@app.post("/notify/test", dependencies=[Security(verify_api_key)])
 async def manual_notify(req: ManualNotifyRequest) -> dict:
     """
     デモ・テスト用の手動通知送信エンドポイント
@@ -174,7 +174,7 @@ async def manual_notify(req: ManualNotifyRequest) -> dict:
     return {"status": "sent"}
 
 
-@app.get("/jobs", dependencies=[Depends(verify_api_key)])
+@app.get("/jobs", dependencies=[Security(verify_api_key)])
 async def list_jobs() -> list[dict]:
     """
     登録済みスケジュールジョブの一覧を返すエンドポイント
@@ -192,7 +192,7 @@ async def list_jobs() -> list[dict]:
     ]
 
 
-@app.post("/jobs/{job_id}/run", dependencies=[Depends(verify_api_key)])
+@app.post("/jobs/{job_id}/run", dependencies=[Security(verify_api_key)])
 async def run_job_now(job_id: str) -> dict:
     """
     指定ジョブを今すぐ実行するエンドポイント（デモ用）
